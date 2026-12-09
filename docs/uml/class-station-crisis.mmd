@@ -1,0 +1,171 @@
+%% 圖的原始碼，從 docs/uml/class-station-crisis.md 拆出（HW5：diagrams as code）；設計說明見該 .md
+classDiagram
+    direction TB
+
+    class GameClock {
+        -int day
+        -float secondsInDay
+        -GameState state
+        -FailReason failReason
+        -float commDownSeconds
+        +tick(delta)
+        +checkFailure()
+        +endGame(state, reason)
+        +startNewGame()
+    }
+    class GameState {
+        <<enumeration>>
+        PLAYING
+        WON
+        LOST
+    }
+    class FailReason {
+        <<enumeration>>
+        STATION_DESTROYED
+        CONTACT_LOST
+        ALL_COLONISTS_DEAD
+    }
+    class Settlement {
+        -int dayReached
+        -int daysSurvived
+        -int builtCount
+        -int autoCount
+        -float integrity
+        -int aliveColonists
+        +computeScore() int
+    }
+
+    class Station {
+        -float integrity
+        +computeIntegrity() float
+        +getDamagedFacilities() List~Facility~
+        +isCommDown() bool
+        +requestBuild(spec, position)
+        +completeBuild(facility)
+        +cancelBuild(facility)
+        +completeRepair(facility)
+        +assignOperator(facility, colonist)
+        +releaseOperator(facility)
+        +reserveSupply(amount) bool
+        +releaseSupply(amount)
+        +consumeSupply(amount)
+        +getSupply()
+        +getAutoCount() int
+        +getBuiltFacilities() List~Facility~
+        +getOperatingFacilities() List~Facility~
+        +getCommFacilities() List~Facility~
+        +damageFacilities(damages)
+        +onFacilityDamaged(facility)
+        +dailyDecay()
+    }
+    class SupplyStock {
+        -int total
+        -int reserved
+        +available() int
+        +reserve(amount) bool
+        +release(amount)
+        +consume(amount)
+    }
+    class FacilitySpec {
+        -string name
+        -FacilityCategory category
+        -int buildCost
+        -int outputPerDay
+    }
+    class FacilityCategory {
+        <<enumeration>>
+        MANUAL_PRODUCTION
+        AUTO_PRODUCTION
+        FUNCTION
+    }
+    class Facility {
+        <<abstract>>
+        -Vector2i position
+        -bool built
+        -int damage
+        +isOperating() bool
+        +takeDamage(amount)
+        +repair()
+        +neighbors() List~Facility~
+    }
+    class ManualFacility {
+        -Colonist operator
+        +isAssignable() bool
+        +produce() int
+    }
+    class AutoFacility {
+        +produce() int
+    }
+    class FunctionFacility
+
+    class CrisisManager {
+        -int seed
+        -float coefficient
+        +baseIntensity(day) float
+        +onNewDay(day)
+        +tick(secondsInDay)
+        +onDayEnd(day)
+        +scheduleWave(day) Wave
+        +evaluateDevelopment(metrics)
+        +writeDebugLog(day)
+    }
+    class DevelopmentMetrics {
+        -int supply
+        -float integrity
+        -int autoCount
+        -int aliveColonists
+    }
+    class Wave {
+        -int day
+        -float triggerSecond
+        +trigger()
+    }
+    class Crisis {
+        <<abstract>>
+        -int severity
+        +apply()
+    }
+    class MeteorStrike
+    class CommInterference
+    class EquipmentFailure
+    class ColonistDeterioration {
+        -int level
+        -float durationSeconds
+    }
+
+    class Colonist
+    class TaskDispatcher
+    class Task
+
+    GameClock --> GameState
+    GameClock --> FailReason
+    GameClock ..> Settlement : 遊戲結束時建立
+    GameClock --> Station : 換日時 dailyDecay()；讀取完整度、通訊中斷（IF-08）
+    GameClock --> CrisisManager : onNewDay()、tick()、onDayEnd()
+    GameClock ..> Colonist : 讀取存活人數（IF-08）
+
+    Station "1" *-- "1" SupplyStock
+    Station "1" *-- "*" Facility
+    Facility --> FacilitySpec
+    FacilitySpec --> FacilityCategory
+    Facility <|-- ManualFacility
+    Facility <|-- AutoFacility
+    Facility <|-- FunctionFacility
+    ManualFacility "0..1" --> "0..1" Colonist : 操作者
+    Station ..> TaskDispatcher : 建造、維修工作（IF-03）
+    TaskDispatcher ..> Station : 物資請求、建造／維修完成、取消建造、指派操作者（IF-03）
+    TaskDispatcher ..> Task
+
+    CrisisManager "1" *-- "*" Wave
+    CrisisManager ..> DevelopmentMetrics : 每天結束時評估（IF-08）
+    CrisisManager ..> Station : 讀取物資、完整度、自動化設施數（IF-08）
+    CrisisManager ..> Colonist : 讀取存活人數（IF-08）
+    Wave "1" *-- "1..*" Crisis
+    Crisis <|-- MeteorStrike
+    Crisis <|-- CommInterference
+    Crisis <|-- EquipmentFailure
+    Crisis <|-- ColonistDeterioration
+    MeteorStrike ..> Station : 1 個已建成設施和相鄰設施受損
+    CommInterference ..> Station : 1 座通訊設施受損
+    EquipmentFailure ..> Station : 1 個運作中的設施受損
+    ColonistDeterioration ..> Colonist : 等級 L、30 秒（IF-07）

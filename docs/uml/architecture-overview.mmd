@@ -1,0 +1,56 @@
+%% SDS §2 軟體架構概觀：分層圖＋套件（元件）圖
+%% 箭頭上的編號對應 SRS v1.0 §4.2 子系統間介面（IF-01～IF-08）
+flowchart TB
+    Player(["👤 玩家"])
+
+    subgraph L1["使用者介面層（Godot Control 節點）"]
+        UI["主畫面／殖民者個體資訊／工作指派／結算畫面"]
+    end
+
+    subgraph L2["遊戲邏輯層（GDScript）"]
+        direction LR
+        subgraph C1["Component 1：殖民者與間接控制（4.1）"]
+            direction TB
+            TD["TaskDispatcher"]
+            COL["Colonist"]
+            TASK["Task"]
+            TD <-->|"IF-01、IF-02"| COL
+            TD --- TASK
+        end
+        subgraph C2["Component 2：太空站與設施（4.2）"]
+            direction TB
+            ST["Station"]
+            SS["SupplyStock"]
+            FAC["Facility／FacilitySpec"]
+            ST --- SS
+            ST --- FAC
+        end
+        subgraph C3["Component 3：危機與核心流程（4.3）"]
+            direction TB
+            GC["GameClock"]
+            CM["CrisisManager／Wave／Crisis"]
+            SET["Settlement"]
+            GC --- CM
+            GC --- SET
+        end
+    end
+
+    subgraph L3["平台層"]
+        direction LR
+        CFG[("設定檔（NFR-07）")]
+        LOG[("除錯紀錄檔（NFR-09）")]
+        ENG["Godot 4.7.2 stable（Forward+）<br/>Windows／Linux／macOS"]
+    end
+
+    Player --> UI
+    L1 <-->|"工作指令（UI → 4.1）<br/>IF-04（4.1 → UI）、IF-05（4.2 → UI）、IF-06（4.3 ↔ UI）"| L2
+
+    TD <-->|"IF-03"| ST
+    CM -->|"IF-07"| COL
+    COL -->|"IF-08"| C3
+    ST -->|"IF-08"| C3
+    GC -->|"dailyDecay()"| ST
+    CM -->|"damageFacilities()"| ST
+
+    L2 -.->|"讀取數值初值、寫入除錯紀錄、使用引擎 API"| L3
+    L1 -.->|"使用引擎 API"| L3
