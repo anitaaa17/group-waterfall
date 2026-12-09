@@ -1,0 +1,93 @@
+%% 圖的原始碼，從 docs/uml/class-colonist-control.md 拆出（HW5：diagrams as code）；設計說明見該 .md
+classDiagram
+    direction LR
+
+    class Colonist {
+        +string id
+        +int hp
+        +int satiety
+        +int stress
+        +int buildSkill
+        +int repairSkill
+        +int productionSkill
+        +int tolerance
+        +bool isAlive
+        +bool isCollapsed
+        +int currentCrisisImpact
+        +updateVitals(elapsedSeconds) void
+        +receiveCrisis(level, durationSeconds) void
+        +endCrisisEffect() void
+        +calculateEfficiency(taskKind) float
+        +canAcceptNormalWork() bool
+        +startTask(task) void
+        +pauseCurrentTask() void
+        +resumeTask(task) void
+    }
+
+    class TaskDispatcher {
+        +float instructionDelaySeconds
+        +submitPlayerTask(kind, targetId, priority, colonistId) Task
+        +activateAfterDelay(taskId) void
+        +checkSelfCare(colonistId) void
+        +dispatch() void
+        +interruptAndSaveProgress(taskId) void
+        +resumeTask(taskId) void
+        +cancelTask(taskId) void
+        +settleReservation(taskId, outcome) void
+    }
+
+    class Task {
+        +string id
+        +TaskKind kind
+        +TaskStatus status
+        +int priority
+        +isSelfCare() bool
+        +string targetId
+        +string assignedColonistId
+        +int creationOrder
+        +float progress
+        +string waitingReason
+        +int reservedSupply
+        +pause() void
+        +resume() void
+        +markWaiting(reason) void
+        +complete() void
+        +cancel() void
+    }
+
+    class TaskKind {
+        <<enumeration>>
+        BUILD
+        REPAIR
+        OPERATE
+        EAT
+        REST
+    }
+
+    class TaskStatus {
+        <<enumeration>>
+        PENDING_DELAY
+        QUEUED
+        WAITING
+        MOVING
+        RUNNING
+        PAUSED
+        COMPLETED
+        CANCELED
+    }
+
+    class Station
+    class Facility
+    class CrisisManager
+    class GameClock
+
+    TaskDispatcher "1" o-- "0..*" Task : manages
+    TaskDispatcher "1" --> "0..*" Colonist : assigns IF-01 IF-02
+    Colonist "0..1" --> "0..1" Task : current task
+    Task "0..*" --> "0..1" Facility : target facility
+    Task --> TaskKind : kind
+    Task --> TaskStatus : status
+
+    TaskDispatcher ..> Station : IF-03 facility and supply
+    CrisisManager ..> Colonist : IF-07 crisis effect
+    GameClock ..> Colonist : reads survival status IF-08

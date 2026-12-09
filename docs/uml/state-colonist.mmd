@@ -1,0 +1,47 @@
+%% 圖的原始碼，從 docs/uml/state-colonist.md 拆出（HW5：diagrams as code）；設計說明見該 .md
+stateDiagram-v2
+    direction TB
+
+    state "Alive（存活）" as Alive {
+        [*] --> Idle
+
+        state "Idle（待命）" as Idle
+        state "Moving（前往一般工作）" as Moving
+        state "Working（執行一般工作）" as Working
+        state "Eating（特殊進食）" as Eating
+        state "Resting（一般自動休息）" as Resting
+        state "CollapsedResting（崩潰並休息）" as CollapsedResting
+        state "RecoveryResting（已解除崩潰，繼續休息）" as RecoveryResting
+
+        Idle --> Moving : 一般工作被分派
+        Moving --> Working : 到達工作目標
+        Working --> Idle : 一般工作完成，重新分派
+        Moving --> Idle : 原工作取消或變成等待
+        Working --> Idle : 原工作取消或變成等待
+        Working --> Moving : 更高優先度一般工作生效，保留原進度
+
+        Idle --> Eating : 飽食度不高於 8 且預留物資成功
+        Moving --> Eating : 特殊進食優先，保留原工作進度
+        Working --> Eating : 特殊進食優先，保留原工作進度
+        Eating --> Idle : 進食滿 8 秒且壓力未達 50，消耗預留並恢復飽食度
+        Eating --> CollapsedResting : 進食滿 8 秒且壓力已達 50，消耗預留並轉為崩潰休息
+        Eating --> Idle : 任務取消且壓力未達 50，釋放預留且飽食度不變
+        Eating --> CollapsedResting : 任務取消且壓力已達 50，釋放預留並轉為崩潰休息
+
+        Idle --> Resting : 壓力達 38 至 49
+        Moving --> Resting : 特殊休息優先，保留原工作進度
+        Working --> Resting : 特殊休息優先，保留原工作進度
+        Resting --> Idle : 壓力不高於 20，休息任務完成
+
+        Idle --> CollapsedResting : 壓力達 50
+        Moving --> CollapsedResting : 壓力達 50，強制停止一般工作
+        Working --> CollapsedResting : 壓力達 50，強制停止一般工作
+        Resting --> CollapsedResting : 休息中壓力達 50
+        CollapsedResting --> RecoveryResting : 壓力低於 30，解除崩潰
+        RecoveryResting --> Idle : 壓力不高於 20，休息任務完成
+    }
+
+    state "Dead（死亡）" as Dead
+    [*] --> Alive
+    Alive --> Dead : HP 降至 0，停止行動並結算未完成任務
+    Dead --> [*]
