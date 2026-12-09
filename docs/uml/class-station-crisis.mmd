@@ -40,15 +40,15 @@ classDiagram
         +computeIntegrity() float
         +getDamagedFacilities() List~Facility~
         +isCommDown() bool
-        +requestBuild(spec, position)
+        +requestBuild(spec, position) Facility
         +completeBuild(facility)
         +cancelBuild(facility)
         +completeRepair(facility)
         +assignOperator(facility, colonist)
         +releaseOperator(facility)
-        +reserveSupply(amount) bool
-        +releaseSupply(amount)
-        +consumeSupply(amount)
+        +reserveSupply(amount) SupplyReservation
+        +releaseSupply(reservation) bool
+        +consumeSupply(reservation) bool
         +getSupply()
         +getAutoCount() int
         +getBuiltFacilities() List~Facility~
@@ -57,14 +57,20 @@ classDiagram
         +damageFacilities(damages)
         +onFacilityDamaged(facility)
         +dailyDecay()
+        +signal repair_needed(facility)
     }
     class SupplyStock {
         -int total
         -int reserved
         +available() int
-        +reserve(amount) bool
-        +release(amount)
-        +consume(amount)
+        +reserve(amount) SupplyReservation
+        +release(reservation) bool
+        +consume(reservation) bool
+    }
+    class SupplyReservation {
+        -int amount
+        -bool settled
+        +isSettled() bool
     }
     class FacilitySpec {
         -string name
@@ -145,6 +151,8 @@ classDiagram
     GameClock ..> Colonist : 讀取存活人數（IF-08）
 
     Station "1" *-- "1" SupplyStock
+    SupplyStock ..> SupplyReservation : 建立、每筆只結算一次
+    Station "1" --> "*" SupplyReservation : 保管未建成設施的建造預留
     Station "1" *-- "*" Facility
     Facility --> FacilitySpec
     FacilitySpec --> FacilityCategory
@@ -152,8 +160,7 @@ classDiagram
     Facility <|-- AutoFacility
     Facility <|-- FunctionFacility
     ManualFacility "0..1" --> "0..1" Colonist : 操作者
-    Station ..> TaskDispatcher : 建造、維修工作（IF-03）
-    TaskDispatcher ..> Station : 物資請求、建造／維修完成、取消建造、指派操作者（IF-03）
+    TaskDispatcher ..> Station : 建造請求、進食物資、建造／維修完成、取消建造、指派操作者；連接 repair_needed（IF-03）
     TaskDispatcher ..> Task
 
     CrisisManager "1" *-- "*" Wave

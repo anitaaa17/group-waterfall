@@ -40,8 +40,10 @@ sequenceDiagram
                     ST->>ST: computeIntegrity()
                     loop 每個本次損壞程度增加的設施
                         ST->>ST: onFacilityDamaged(facility)
+                        ST-)TD: repair_needed(facility)（signal，IF-03）
+                        TD->>TD: requestRepair(facility)
                         opt 此設施尚無有效維修工作
-                            ST->>TD: 建立維修工作（IF-03）
+                            TD->>TD: 建立維修工作
                         end
                     end
                 end
@@ -72,8 +74,10 @@ sequenceDiagram
         ST->>ST: computeIntegrity()
         loop 每個本次損壞程度增加的設施
             ST->>ST: onFacilityDamaged(facility)
+            ST-)TD: repair_needed(facility)（signal，IF-03）
+            TD->>TD: requestRepair(facility)
             opt 此設施尚無有效維修工作
-                ST->>TD: 建立維修工作（IF-03）
+                TD->>TD: 建立維修工作
             end
         end
     end
