@@ -55,7 +55,7 @@
 
 | scope | 範圍 |
 | --- | --- |
-| （待設計階段決定） | |
+| `station` | 太空站元件（Component 2）：`src/station/`，SDS 4.2 |
 
 ## subject
 

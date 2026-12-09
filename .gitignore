@@ -15,3 +15,6 @@ export_presets.cfg
 *.iml
 .DS_Store
 Thumbs.db
+
+# gdUnit4 報告
+/reports/
