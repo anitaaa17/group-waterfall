@@ -1,0 +1,58 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[2J[H
+--------------------------------------------------------------------------------------------------
+GdUnit4 Comandline Tool
+--------------------------------------------------------------------------------------------------
+Disabled fail fast!
+
+Headless mode is ignored by option '--ignoreHeadlessMode'"
+
+Please note that tests that use UI interaction do not work correctly in headless mode.
+Godot 'InputEvents' are not transported by the Godot engine in headless mode and therefore
+have no effect in the test!
+
+Scanning for test suites in: res://tests/unit
+Installing GdUnit4 session system hooks.
+Session hook 'GdUnitHtmlTestReporter' installed.
+Session hook 'GdUnitXMLTestReporter' installed.
+Run Test Suite: res://tests/unit/station/station_supply_test.gd
+  res://tests/unit/station/station_supply_test.gd > test_reservation_cannot_be_settled_twice STARTED
+  res://tests/unit/station/station_supply_test.gd > test_reservation_cannot_be_settled_twice FAILED 9ms
+  Report:
+  Expecting: 'false' but is 'true'	at 'test_reservation_cannot_be_settled_twice' in res://tests/unit/station/station_supply_test.gd:23  Expecting:
+ 7
+ but was
+ 4	at 'test_reservation_cannot_be_settled_twice' in res://tests/unit/station/station_supply_test.gd:24  Expecting:
+ 1
+ but was
+ -2	at 'test_reservation_cannot_be_settled_twice' in res://tests/unit/station/station_supply_test.gd:25
+
+  res://tests/unit/station/station_supply_test.gd > test_released_reservation_cannot_be_consumed STARTED
+  res://tests/unit/station/station_supply_test.gd > test_released_reservation_cannot_be_consumed FAILED 9ms
+  Report:
+  Expecting: 'false' but is 'true'	at 'test_released_reservation_cannot_be_consumed' in res://tests/unit/station/station_supply_test.gd:38  Expecting:
+ 10
+ but was
+ 7	at 'test_released_reservation_cannot_be_consumed' in res://tests/unit/station/station_supply_test.gd:39  Expecting:
+ 0
+ but was
+ -3	at 'test_released_reservation_cannot_be_consumed' in res://tests/unit/station/station_supply_test.gd:40
+
+  res://tests/unit/station/station_supply_test.gd > test_reserve_more_than_available_returns_null STARTED
+  res://tests/unit/station/station_supply_test.gd > test_reserve_more_than_available_returns_null PASSED 9ms
+
+  res://tests/unit/station/station_supply_test.gd > test_consume_lowers_total_and_reserved STARTED
+  res://tests/unit/station/station_supply_test.gd > test_consume_lowers_total_and_reserved PASSED 9ms
+
+Statistics: 4 test cases | 0 errors | 6 failures | 0 flaky | 0 skipped | 0 orphans | FAILED 61ms
+
+
+Overall Summary: 4 test cases | 0 errors | 6 failures | 0 flaky | 0 skipped | 0 orphans |
+Executed test suites: (1/1)
+Executed test cases : (4/4)
+Total execution time: 61ms
+ Open XML Report at: file://<repo>/reports/report_2/results.xml
+Open HTML Report at: file://<repo>/reports/report_2/index.html
+Exit code: 100
+Run dispose test resources
