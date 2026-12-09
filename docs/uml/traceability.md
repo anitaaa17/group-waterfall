@@ -24,10 +24,10 @@
 | `FR-CORE-14` | Settlement.computeScore()、daysSurvived | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-CORE-15` | use case「從結算畫面開始新局」（`UC_RESTART`）；GameClock.startNewGame()：從第 1 天、開局狀態（`FR-STN-21`）重新開始 | [`usecase`](usecase.md)、[`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-01` | Station（單一地圖）、Facility.position | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-02` | Station.requestBuild() → TaskDispatcher（IF-03） | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-03` | FacilitySpec.buildCost、SupplyStock.available() | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-04` | Facility 子類別、FacilityCategory | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-05` | ManualFacility.operator（0..1）、isAssignable() | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-02` | Station.requestBuild() → TaskDispatcher（IF-03）；Station.completeBuild()、cancelBuild() | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-03` | FacilitySpec.buildCost、Station.getSupply()（可用量 A） | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-04` | FacilitySpec.category（為準）→ Facility 子類別；FacilityCategory | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-05` | ManualFacility.operator（0..1）、isAssignable()；Station.assignOperator()、releaseOperator() | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-06` | ManualFacility.produce()：沒有操作者時為 0 | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-07` | AutoFacility.produce() | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-08` | FacilitySpec（人工農田、自動化農田、通訊設施） | [`class-station-crisis`](class-station-crisis.md) |
@@ -38,30 +38,30 @@
 | `FR-STN-13` | Station.computeIntegrity()（公式見類別圖設計說明） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-STN-14` | Station.getDamagedFacilities() → 使用者介面（IF-05） | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-15` | Facility.isOperating()（damage < 100） | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-16` | Station.onFacilityDamaged() → TaskDispatcher；Facility.repair() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
+| `FR-STN-16` | Station.onFacilityDamaged() → TaskDispatcher；Station.completeRepair() → Facility.repair() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-STN-17` | Station.dailyDecay()、Facility.neighbors() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
-| `FR-STN-18` | Crisis.severity（換算在實作時確保上限） | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-18` | Station.damageFacilities()、computeIntegrity()；Crisis.severity（換算在實作時確保上限） | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-19` | FunctionFacility（開局建立） | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-20` | Station.isCommDown() | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-21` | SupplyStock.total 初值、Station 開局設施 | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-STN-22` | SupplyStock.reserve()、release()、consume() | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-22` | Station.reserveSupply()、completeBuild()、cancelBuild() → SupplyStock.reserve()、consume()、release() | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-STN-23` | Station.onFacilityDamaged()（不重複建立） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
-| `FR-STN-24` | Station *-- SupplyStock（唯一一份） | [`class-station-crisis`](class-station-crisis.md) |
+| `FR-STN-24` | Station *-- SupplyStock（唯一一份）；外部只經 Station 的物資方法存取 | [`class-station-crisis`](class-station-crisis.md) |
 | `FR-CRI-01` | CrisisManager.scheduleWave()、Wave *-- 1..* Crisis | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-02` | Wave.triggerSecond（由 seed 決定） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-03` | 觸發前不通知使用者介面 | [`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-04` | CrisisManager.baseIntensity(day) | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-05` | Crisis 的 4 個子類別 | [`class-station-crisis`](class-station-crisis.md) |
-| `FR-CRI-06` | MeteorStrike ..> Facility | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
-| `FR-CRI-07` | CommInterference ..> FunctionFacility | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
-| `FR-CRI-08` | EquipmentFailure ..> Facility | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
+| `FR-CRI-06` | MeteorStrike ..> Station：getBuiltFacilities()、Facility.neighbors()、damageFacilities() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
+| `FR-CRI-07` | CommInterference ..> Station：getCommFacilities()、damageFacilities() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
+| `FR-CRI-08` | EquipmentFailure ..> Station：getOperatingFacilities()、damageFacilities() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-09` | ColonistDeterioration.level、durationSeconds ..> Colonist（IF-07） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-10` | CrisisManager.coefficient、evaluateDevelopment() | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-11` | DevelopmentMetrics | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-12` | evaluateDevelopment()：限制在 0.7～1.3 | [`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-13` | evaluateDevelopment()：每天最多變 0.1 | [`seq-crisis`](seq-crisis.md) |
 | `FR-CRI-14` | writeDebugLog() 只寫檔；UI-11 不含係數 | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
-| `IF-03` | Station ..> TaskDispatcher、TaskDispatcher ..> Station（物資預留） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
+| `IF-03` | Station ..> TaskDispatcher、TaskDispatcher ..> Station（物資請求、建造／維修完成、取消建造、指派操作者） | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
 | `IF-05` | Station → 使用者介面 | [`class-station-crisis`](class-station-crisis.md) |
 | `IF-06` | GameClock、Settlement → 使用者介面 | [`class-station-crisis`](class-station-crisis.md) |
 | `IF-07` | ColonistDeterioration ..> Colonist | [`class-station-crisis`](class-station-crisis.md)、[`seq-crisis`](seq-crisis.md) |
