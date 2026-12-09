@@ -49,7 +49,8 @@ flowchart TB
     CM -->|"IF-07"| COL
     COL -->|"IF-08"| GC
     ST -->|"IF-08"| GC
-    GC -->|"dailyDecay()、damageFacilities()"| ST
+    GC -->|"dailyDecay()"| ST
+    CM -->|"damageFacilities()"| ST
 
     L2 -.->|"讀取數值初值、寫入除錯紀錄、使用引擎 API"| L3
     L1 -.->|"使用引擎 API"| L3
